@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -31,7 +31,7 @@ namespace MUD.Modules.SelectionBox.Samples.InputLegacy {
             if(_driver==null) _driver=GetComponent<SelectionBoxDriver>()??gameObject.AddComponent<SelectionBoxDriver>();
             var behaviours=GetComponents<MonoBehaviour>();
             foreach(var mb in behaviours){ if(_input==null && mb is ISelectionBoxInputSource s) _input=s; if(_renderer==null && mb is ISelectionBoxRenderer r) _renderer=r; }
-            if(_input==null){ var t=Type.GetType("MUD.Modules.SelectionBox.Input.Legacy.LegacySelectionBoxInputSource, MUD.Modules.SelectionBox.Input.Legacy"); if(t!=null) _input = gameObject.AddComponent(t) as ISelectionBoxInputSource; }
+            if(_input==null){ var t=Type.GetType("MUD.Modules.SelectionBox.Input.Legacy.LegacySelectionBoxInputSource, MUD.Modules.SelectionBox.Input.Legacy"); if(t!=null) _input = System.Activator.CreateInstance(t) as ISelectionBoxInputSource; }
             if(_renderer==null){ var t=Type.GetType("MUD.Modules.SelectionBox.Render.Shader.ShaderSelectionBoxRenderer, MUD.Modules.SelectionBox.Render.Shader"); if(t!=null) _renderer = gameObject.AddComponent(t) as ISelectionBoxRenderer; }
             if(_input!=null) _driver.SetInputSource(_input);
             if(_renderer!=null) _driver.SetRenderer(_renderer);
@@ -75,3 +75,4 @@ namespace MUD.Modules.SelectionBox.Samples.InputLegacy {
         TMP_Text MakeText(Transform parent,string name,string text,int size,FontStyles style,Color color,float h){ var go=new GameObject(name,typeof(RectTransform),typeof(TextMeshProUGUI),typeof(LayoutElement)); go.transform.SetParent(parent,false); var t=go.GetComponent<TextMeshProUGUI>(); t.text=text; t.fontSize=size; t.fontStyle=style; t.color=color; t.alignment=TextAlignmentOptions.TopLeft; t.raycastTarget=false; go.GetComponent<LayoutElement>().preferredHeight=h; return t; }
     }
 }
+
