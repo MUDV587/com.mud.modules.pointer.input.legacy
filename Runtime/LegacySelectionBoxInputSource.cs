@@ -1,8 +1,8 @@
 using UnityEngine;
 
-namespace MUD.Modules.SelectionBox.Input.Legacy
+namespace MUD.Modules.Pointer.Input.Legacy
 {
-    public sealed class LegacySelectionBoxInputSource : ISelectionBoxInputSource
+    public sealed class LegacySelectionBoxInputSource : IPointerSource
     {
         public int MouseButton { get; set; } = 0;
         public bool AllowTouch { get; set; } = true;
@@ -10,6 +10,17 @@ namespace MUD.Modules.SelectionBox.Input.Legacy
         public bool CancelOnRightMouseButton { get; set; } = true;
 
         private int _activeTouchId = int.MinValue;
+        private Vector2 _lastMouse;
+        private bool _hasLastMouse;
+
+        private static PointerModifiers CurrentModifiers()
+        {
+            var m = PointerModifiers.None;
+            if (UnityEngine.Input.GetKey(KeyCode.LeftShift) || UnityEngine.Input.GetKey(KeyCode.RightShift)) m |= PointerModifiers.Shift;
+            if (UnityEngine.Input.GetKey(KeyCode.LeftControl) || UnityEngine.Input.GetKey(KeyCode.RightControl)) m |= PointerModifiers.Ctrl;
+            if (UnityEngine.Input.GetKey(KeyCode.LeftAlt) || UnityEngine.Input.GetKey(KeyCode.RightAlt)) m |= PointerModifiers.Alt;
+            return m;
+        }
 
         public bool TryGetPointer(out PointerSnapshot pointer)
         {
@@ -47,15 +58,23 @@ namespace MUD.Modules.SelectionBox.Input.Legacy
 
             if (UnityEngine.Input.mousePresent || UnityEngine.Input.GetMouseButton(MouseButton) || UnityEngine.Input.GetMouseButtonUp(MouseButton) || UnityEngine.Input.GetMouseButtonDown(MouseButton))
             {
+                var mouse = (Vector2)UnityEngine.Input.mousePosition;
+                var delta = _hasLastMouse ? mouse - _lastMouse : Vector2.zero;
+                _lastMouse = mouse;
+                _hasLastMouse = true;
                 pointer = new PointerSnapshot
                 {
                     PointerId = -1,
-                    ScreenPosition = UnityEngine.Input.mousePosition,
+                    ScreenPosition = mouse,
+                    Delta = delta,
+                    ScrollDelta = UnityEngine.Input.mouseScrollDelta,
                     IsPresent = true,
+                    Button = PointerButton.Primary,
                     IsDown = UnityEngine.Input.GetMouseButtonDown(MouseButton),
                     IsHeld = UnityEngine.Input.GetMouseButton(MouseButton),
                     IsUp = UnityEngine.Input.GetMouseButtonUp(MouseButton),
                     DeviceType = PointerDeviceType.Mouse,
+                    Modifiers = CurrentModifiers(),
                 };
                 return true;
             }
@@ -104,12 +123,16 @@ namespace MUD.Modules.SelectionBox.Input.Legacy
             {
                 PointerId = touch.fingerId,
                 ScreenPosition = touch.position,
+                Delta = touch.deltaPosition,
                 IsPresent = true,
+                Button = PointerButton.Primary,
                 IsDown = touch.phase == TouchPhase.Began,
                 IsHeld = touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary || touch.phase == TouchPhase.Began,
                 IsUp = ended,
                 CancelRequested = touch.phase == TouchPhase.Canceled,
                 DeviceType = PointerDeviceType.Touch,
+                Modifiers = CurrentModifiers(),
+                Pressure = touch.pressure,
             };
 
             if (ended)

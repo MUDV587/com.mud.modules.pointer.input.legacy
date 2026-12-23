@@ -1,12 +1,12 @@
 {
-  "name": "com.mud.modules.selectionbox.input.legacy",
+  "name": "com.mud.modules.pointer.input.legacy",
   "version": "0.1.0",
-  "displayName": "MUD.Modules.SelectionBox.Input.Legacy",
+  "displayName": "MUD.Modules.Pointer.Input.Legacy",
   "description": "Legacy Input Manager backend for MUD SelectionBox.",
   "unity": "2022.3",
   "license": "MIT",
   "dependencies": {
-    "com.mud.modules.selectionbox.core": "0.1.0"
+    "com.mud.modules.pointer.core": "0.1.0"
   },
   "author": {
     "name": "MUD",
@@ -15,8 +15,8 @@
   },
   "samples": [
     {
-      "displayName": "MUD.Modules.SelectionBox.Input.Legacy Demo",
-      "description": "Feature demo for MUD.Modules.SelectionBox.Input.Legacy. Use with SelectionBox core driver/input/renderer setup.",
+      "displayName": "MUD.Modules.Pointer.Input.Legacy Demo",
+      "description": "Feature demo for MUD.Modules.Pointer.Input.Legacy. Use with SelectionBox core driver/input/renderer setup.",
       "path": "Samples~/InputLegacyDemo"
     }
   ]

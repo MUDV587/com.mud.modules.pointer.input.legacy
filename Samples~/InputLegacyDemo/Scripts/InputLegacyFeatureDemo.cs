@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using MUD.Modules.SelectionBox;
-using MUD.Modules.SelectionBox.Input.Legacy;
+using MUD.Modules.Pointer.Input.Legacy;
 
+using MUD.Modules.Box;
+using MUD.Modules.Pointer;
 namespace MUD.Modules.SelectionBox.Samples.InputLegacy {
     [DisallowMultipleComponent]
     public sealed class InputLegacyFeatureDemo : MonoBehaviour {
@@ -13,13 +15,13 @@ namespace MUD.Modules.SelectionBox.Samples.InputLegacy {
         [SerializeField] TMP_Text status;
         [SerializeField] TMP_Text log;
 
-        ISelectionBoxRenderer _renderer;
-        ISelectionBoxInputSource _input;
+        IBoxRenderer _renderer;
+        IPointerSource _input;
         readonly List<string> _events = new List<string>(32);
         SelectionBoxController _sub;
 
         void OnEnable(){
-            _renderer = rendererBehaviour as ISelectionBoxRenderer;
+            _renderer = rendererBehaviour as IBoxRenderer;
             _input = new LegacySelectionBoxInputSource();
             driver.SetInputSource(_input);
             driver.SetRenderer(_renderer);
@@ -30,10 +32,10 @@ namespace MUD.Modules.SelectionBox.Samples.InputLegacy {
 
         void Hook(){ if(driver==null) return; var c=driver.Controller; if(c==null || ReferenceEquals(c,_sub)) return; Unhook(); _sub=c; _sub.Changed+=OnChanged; _sub.Confirmed+=OnConfirmed; _sub.Cancelled+=OnCancelled; }
         void Unhook(){ if(_sub==null) return; _sub.Changed-=OnChanged; _sub.Confirmed-=OnConfirmed; _sub.Cancelled-=OnCancelled; _sub=null; }
-        void Push(string name, SelectionBoxRectData r){ var rect=r.Rect; _events.Add($"{DateTime.Now:HH:mm:ss.fff} {name} {r.State} ({rect.x:0},{rect.y:0},{rect.width:0},{rect.height:0})"); if(_events.Count>20) _events.RemoveAt(0); }
-        void OnChanged(SelectionBoxRectData r)=>Push("Changed",r);
-        void OnConfirmed(SelectionBoxRectData r)=>Push("Confirmed",r);
-        void OnCancelled(SelectionBoxRectData r)=>Push("Cancelled",r);
+        void Push(string name, BoxRectData r){ var rect=r.Rect; _events.Add($"{DateTime.Now:HH:mm:ss.fff} {name} {r.State} ({rect.x:0},{rect.y:0},{rect.width:0},{rect.height:0})"); if(_events.Count>20) _events.RemoveAt(0); }
+        void OnChanged(BoxRectData r)=>Push("Changed",r);
+        void OnConfirmed(BoxRectData r)=>Push("Confirmed",r);
+        void OnCancelled(BoxRectData r)=>Push("Cancelled",r);
 
         void UpdateUI(){
             var snap=driver.CurrentSnapshot; var r=snap.Rect.Rect; var ctrl=driver.Controller;

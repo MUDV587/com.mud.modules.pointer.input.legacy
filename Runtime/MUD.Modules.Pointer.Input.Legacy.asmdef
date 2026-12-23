@@ -1,8 +1,8 @@
 {
-  "name": "MUD.Modules.SelectionBox.Input.Legacy",
-  "rootNamespace": "MUD.Modules.SelectionBox.Input.Legacy",
+  "name": "MUD.Modules.Pointer.Input.Legacy",
+  "rootNamespace": "MUD.Modules.Pointer.Input.Legacy",
   "references": [
-    "MUD.Modules.SelectionBox.Core"
+    "MUD.Modules.Pointer.Core"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
